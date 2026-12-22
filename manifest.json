@@ -1,0 +1,18 @@
+{
+  "name": "AWS 2027 資格攻略マネージャー",
+  "short_name": "AWS 2027",
+  "description": "2027年 AWS Professional×3 + Security Specialty + SAA/SAP連続取得ロードマップ＆CloudTech勉強管理アプリ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

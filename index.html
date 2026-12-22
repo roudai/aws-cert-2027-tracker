@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AWS 2027" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>AWS 2027 資格攻略マネージャー | Pro×3 + Security + SAA/SAP連続取得</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-badge">AWS</div>
+        <div>
+          <h1>AWS 2027 資格攻略マネージャー</h1>
+          <p class="subtitle">Professional × 3 + Security Specialty + SAA/SAP連続取得ロードマップ</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a id="cloudtechQuickLink" href="https://kws-cloud-tech.com/" target="_blank" rel="noopener" class="btn btn-cloudtech" title="CloudTechを開く">☁ CloudTechを開く ↗</a>
+        <button id="themeToggle" class="btn btn-ghost" title="テーマ切替">☀️ ライト</button>
+        <button id="exportBtn" class="btn btn-ghost" title="進捗をJSON保存">⬇ エクスポート</button>
+        <label class="btn btn-ghost file-label" title="JSONから復元">
+          ⬆ インポート
+          <input type="file" id="importInput" accept=".json" hidden />
+        </label>
+        <button id="resetBtn" class="btn btn-danger-ghost" title="初期データに戻す">↺ リセット</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="roadmap" role="tab">🗺 2027ロードマップ</button>
+      <button class="nav-tab" data-tab="curriculum" role="tab">📚 試験・ドメイン管理</button>
+      <button class="nav-tab" data-tab="studylog" role="tab">⏱ 学習ログ・タイマー</button>
+      <button class="nav-tab" data-tab="mocks" role="tab">📈 模試スコア</button>
+      <button class="nav-tab" data-tab="held" role="tab">🏅 保有資格・期限</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: ROADMAP -->
+      <section id="tab-roadmap" class="tab-panel active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- 2027 Gantt Timeline -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>2027年 年間ガントチャート &amp; SAA期限マイルストーン</h2>
+              <p class="muted">2027年9月14日のSAA有効期限切れ直後に SAA → SAP を連続受験して完結</p>
+            </div>
+            <div class="legend-inline">
+              <span class="legend-dot" style="background:#ef4444"></span><span>9/14 SAA期限切れ</span>
+              <span class="legend-dot" style="background:#10b981"></span><span>合格済</span>
+            </div>
+          </div>
+          <div class="gantt-wrapper" id="ganttChart"></div>
+        </div>
+
+        <!-- Exam Cards Grid -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>攻略順・ステータス管理（全5試験）</h2>
+              <p class="muted">ステータスや受験予定日を変更するとガントチャートとカウントダウンに即時反映されます</p>
+            </div>
+            <div class="voucher-pill" id="voucherSummary"></div>
+          </div>
+          <div class="roadmap-list" id="roadmapList"></div>
+        </div>
+
+        <!-- Helpful Tip Banner -->
+        <div class="info-banner">
+          <div class="info-icon">💡</div>
+          <div>
+            <strong>AWS再認定ルール＆50%割引バウチャーの活用メモ</strong>
+            <ul>
+              <li><strong>50%オフバウチャー連鎖：</strong> 試験に1つ合格するたびに次回受験用の50%割引バウチャーが付与されます。現在保有資格のバウチャーを使えば、全5試験すべて半額（$1,350 → <strong>$675</strong>）で受験可能です。</li>
+              <li><strong>再受験14日ルール：</strong> 不合格時は14日間の待機期間が必要です。最終目標の <code>SAP-C03</code> は12月中旬（12/18頃）を第1ターゲットにし、年末2週間を予備バッファとして確保しています。</li>
+              <li><strong>SAA再認定の補足：</strong> 通常、SAA有効期限（2027/9/14）<em>前</em>にSAPへ合格するとSAAも自動延長されますが、本ロードマップではご希望通り「<strong>9/14の期限切れ後にSAAを再取得し、そのままSAPを連続取得して完結する</strong>」戦略で組んでいます。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CURRICULUM -->
+      <section id="tab-curriculum" class="tab-panel">
+        <div class="exam-pills" id="curriculumExamPills"></div>
+        <div id="curriculumContent"></div>
+      </section>
+
+      <!-- TAB 3: STUDY LOG & TIMER -->
+      <section id="tab-studylog" class="tab-panel">
+        <div class="two-col-grid">
+          <!-- Timer Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>学習タイマー</h2>
+              <div class="mode-switch">
+                <button class="chip active" data-timer-mode="stopwatch">ストップウォッチ</button>
+                <button class="chip" data-timer-mode="pomodoro">ポモドーロ (25分)</button>
+                <button class="chip" data-timer-mode="deep">集中 (50分)</button>
+              </div>
+            </div>
+            <div class="timer-box">
+              <div class="timer-display" id="timerDisplay">00:00:00</div>
+              <div class="timer-meta">
+                <select id="timerExamSelect" class="input"></select>
+                <select id="timerDomainSelect" class="input"></select>
+              </div>
+              <div class="timer-controls">
+                <button id="timerStartBtn" class="btn btn-primary">▶ 開始</button>
+                <button id="timerPauseBtn" class="btn btn-ghost" disabled>⏸ 一時停止</button>
+                <button id="timerResetBtn" class="btn btn-ghost">↺ リセット</button>
+                <button id="timerSaveBtn" class="btn btn-success" disabled>✓ ログに記録</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Log Form -->
+          <div class="card">
+            <div class="card-header">
+              <h2>手動で学習ログを記録</h2>
+            </div>
+            <form id="studyLogForm" class="form-stack">
+              <div class="form-row">
+                <label>
+                  <span>日付</span>
+                  <input type="date" id="logDate" class="input" required />
+                </label>
+                <label>
+                  <span>学習時間 (分)</span>
+                  <input type="number" id="logMinutes" class="input" min="5" max="720" step="5" value="60" required />
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>対象試験</span>
+                  <select id="logExamSelect" class="input"></select>
+                </label>
+                <label>
+                  <span>ドメイン</span>
+                  <select id="logDomainSelect" class="input"></select>
+                </label>
+              </div>
+              <label>
+                <span>教材・メモ（ワンクリック入力）</span>
+                <div class="preset-chips" id="studyPresetChips"></div>
+                <input type="text" id="logNote" class="input" placeholder="例: CloudTech 問題集 30問 (2周目) / 解説精読" />
+              </label>
+              <button type="submit" class="btn btn-primary">＋ 学習ログを追加</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Hours Progress per Exam -->
+        <div class="card">
+          <div class="card-header">
+            <h2>試験別 学習時間進捗</h2>
+            <span class="muted" id="totalHoursLabel"></span>
+          </div>
+          <div id="examHoursBars" class="hours-bars"></div>
+        </div>
+
+        <!-- Recent Logs -->
+        <div class="card">
+          <div class="card-header">
+            <h2>学習履歴</h2>
+            <select id="logFilterExam" class="input input-sm">
+              <option value="all">すべての試験</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>日付</th>
+                  <th>試験</th>
+                  <th>ドメイン</th>
+                  <th>時間</th>
+                  <th>教材・メモ</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="studyLogTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MOCK EXAMS -->
+      <section id="tab-mocks" class="tab-panel">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>模試スコアを記録</h2>
+            </div>
+            <form id="mockForm" class="form-stack">
+              <div class="form-row">
+                <label>
+                  <span>受験日</span>
+                  <input type="date" id="mockDate" class="input" required />
+                </label>
+                <label>
+                  <span>対象試験</span>
+                  <select id="mockExamSelect" class="input"></select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>スコア (1000点満点換算)</span>
+                  <input type="number" id="mockScore" class="input" min="100" max="1000" value="720" required />
+                </label>
+                <label>
+                  <span>正答率 (%) ※任意</span>
+                  <input type="number" id="mockPercent" class="input" min="0" max="100" placeholder="例: 76" />
+                </label>
+              </div>
+              <label>
+                <span>模試ソース・振り返り（ワンクリック入力）</span>
+                <div class="preset-chips" id="mockPresetChips"></div>
+                <input type="text" id="mockSource" class="input" placeholder="例: CloudTech 模擬試験 第1回 / AWS Skill Builder" required />
+              </label>
+              <button type="submit" class="btn btn-primary">＋ 模試結果を保存</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>スコア推移グラフ</h2>
+              <select id="mockChartExamSelect" class="input input-sm"></select>
+            </div>
+            <div id="mockChartContainer" class="chart-container"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>模試履歴一覧</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>日付</th>
+                  <th>試験</th>
+                  <th>スコア</th>
+                  <th>合否ライン</th>
+                  <th>模試ソース・メモ</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="mockTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: HELD CERTIFICATIONS -->
+      <section id="tab-held" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>現在の保有資格 &amp; 有効期限ウォッチ</h2>
+              <p class="muted">2026年12月23日時点の保有バッジ（全8資格 + Early Adopterバッジ1つ）</p>
+            </div>
+            <div class="badge-count">Associate全冠達成済 🎉</div>
+          </div>
+          <div class="held-grid" id="heldGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
