@@ -804,6 +804,8 @@ body {
 
 .input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text);
@@ -811,6 +813,12 @@ body {
   padding: 8px 10px;
   font-size: 13px;
   font-family: inherit;
+}
+
+input[type="date"].input {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 38px;
 }
 
 .input-sm {
@@ -1195,9 +1203,27 @@ textarea.input {
   }
 
   .roadmap-dates-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
+    width: 100%;
+  }
+
+  .date-field-label {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .date-field-label .input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    max-width: 210px;
+    text-align: center;
   }
 
   .voucher-pill {
