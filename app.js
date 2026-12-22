@@ -233,7 +233,7 @@
       <div class="gantt-grid">
         <div class="gantt-months">${monthsHeader}</div>
         <div class="gantt-rows">
-          <div style="position:absolute;left:calc(190px + (100% - 190px) * ${saaMilestonePct / 100});top:0;z-index:6;pointer-events:none">
+          <div class="gantt-milestone-anchor" style="--ms-pct:${saaMilestonePct / 100}">
             <div class="gantt-milestone-tag">9/14 SAA期限切れ</div>
           </div>
           ${rowsHtml}
@@ -281,15 +281,17 @@
               ${afterSaaWarning}
             </div>
             <div class="roadmap-controls">
-              <select class="input" data-status-exam="${exam.id}">${statusOpts}</select>
-              <label style="font-size:11px;color:var(--muted)">
-                開始日
-                <input type="date" class="input" data-start-exam="${exam.id}" value="${es.startDate}" />
-              </label>
-              <label style="font-size:11px;color:var(--muted)">
-                目標受験日
-                <input type="date" class="input" data-target-exam="${exam.id}" value="${es.targetDate}" />
-              </label>
+              <select class="input roadmap-status-select" data-status-exam="${exam.id}">${statusOpts}</select>
+              <div class="roadmap-dates-row">
+                <label class="date-field-label">
+                  開始日
+                  <input type="date" class="input" data-start-exam="${exam.id}" value="${es.startDate}" />
+                </label>
+                <label class="date-field-label">
+                  目標受験日
+                  <input type="date" class="input" data-target-exam="${exam.id}" value="${es.targetDate}" />
+                </label>
+              </div>
             </div>
           </div>
         `;
@@ -476,9 +478,9 @@
             <button type="button" id="ctPlus10" class="btn btn-ghost">＋10問 進める</button>
             <button type="button" id="ctPlus25" class="btn btn-ghost">＋25問 進める</button>
             <button type="button" id="ctNextLap" class="btn btn-primary">🎉 周回完了 → ${ct.currentLap + 1}周目へ</button>
-            <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
-              <span class="muted" style="font-size:11px">CloudTech URL:</span>
-              <input type="url" id="ctUrlInput" class="input input-sm" style="width:210px" value="${state.cloudtechUrl || ""}" placeholder="https://..." />
+            <div class="ct-url-row">
+              <span class="muted" style="font-size:11px;white-space:nowrap">CloudTech URL:</span>
+              <input type="url" id="ctUrlInput" class="input input-sm ct-url-input" value="${state.cloudtechUrl || ""}" placeholder="https://..." />
             </div>
           </div>
           ${ctTip ? `<div class="ct-tip">💡 <strong>${exam.code} CloudTech攻略ポイント:</strong> ${ctTip}</div>` : ""}
