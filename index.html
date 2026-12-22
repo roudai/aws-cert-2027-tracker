@@ -26,6 +26,7 @@
       </div>
       <div class="header-actions">
         <a id="cloudtechQuickLink" href="https://kws-cloud-tech.com/" target="_blank" rel="noopener" class="btn btn-cloudtech" title="CloudTechを開く">☁ CloudTechを開く ↗</a>
+        <button id="syncModalBtn" class="btn btn-ghost" title="GitHub Gistでスマホ⇄PC同期"><span id="syncStatusDot" class="sync-dot"></span><span id="syncStatusText">Gist同期</span></button>
         <button id="themeToggle" class="btn btn-ghost" title="テーマ切替">☀️ ライト</button>
         <button id="exportBtn" class="btn btn-ghost" title="進捗をJSON保存">⬇ エクスポート</button>
         <label class="btn btn-ghost file-label" title="JSONから復元">
@@ -279,6 +280,51 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- GitHub Gist Sync Modal -->
+  <div id="syncModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="syncModalTitle">🔄 GitHub Gist 自動同期</h2>
+          <p class="muted">非公開Gistを使ってスマホ⇄PCのデータを自動同期します</p>
+        </div>
+        <button id="syncModalClose" class="btn btn-ghost" style="padding:4px 10px">✕</button>
+      </div>
+
+      <div class="sync-status-box" id="syncDetailStatus">未接続（ローカル保存のみ）</div>
+
+      <form id="syncConfigForm" class="form-stack">
+        <label>
+          <span>GitHub Personal Access Token（<code>gist</code> 権限のみ）</span>
+          <input type="password" id="gistTokenInput" class="input" placeholder="ghp_xxxxxxxxxxxx..." autocomplete="off" />
+        </label>
+        <label>
+          <span>Gist ID（空欄なら自動で検索・新規作成されます）</span>
+          <input type="text" id="gistIdInput" class="input" placeholder="自動設定（2台目も空欄のままでOK）" autocomplete="off" />
+        </label>
+        <div class="sync-btn-row">
+          <button type="submit" class="btn btn-primary">✓ 保存して接続・同期</button>
+          <button type="button" id="syncDisconnectBtn" class="btn btn-danger-ghost">連携解除</button>
+        </div>
+      </form>
+
+      <div class="sync-manual-row">
+        <button type="button" id="syncPullBtn" class="btn btn-ghost" disabled>⬇ Gistから読み込む</button>
+        <button type="button" id="syncPushBtn" class="btn btn-ghost" disabled>⬆ Gistへ今すぐ保存</button>
+      </div>
+
+      <div class="sync-guide">
+        <strong>初回セットアップ手順（1分で完了）</strong>
+        <ol>
+          <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=AWS%202027%20Tracker%20Sync" target="_blank" rel="noopener">GitHubトークン発行ページ ↗</a> を開き、<code>gist</code> にチェックが入った状態で <strong>Generate token</strong> を押す</li>
+          <li>生成された <code>ghp_...</code> を上の欄に貼り付けて <strong>「保存して接続・同期」</strong> を押す</li>
+          <li>もう1台の端末（スマホ/PC）でも<strong>同じトークンを貼るだけ</strong>で、既存の非公開Gistを自動検出して同期されます！</li>
+        </ol>
+        <p class="muted" style="margin-top:6px;font-size:11px">※トークンはこの端末のブラウザ内のみに保存され、GistやJSONバックアップには含まれません。</p>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast" aria-live="polite"></div>

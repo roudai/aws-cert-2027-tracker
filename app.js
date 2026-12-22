@@ -2,6 +2,9 @@
 
 (function () {
   const STORAGE_KEY = "aws_2027_cert_tracker_v1";
+  const SYNC_STORAGE_KEY = "aws_2027_gist_sync_v1";
+  const GIST_FILENAME = "aws-cert-2027-tracker-data.json";
+  const GIST_DESCRIPTION = "AWS 2027 Certification Tracker Sync Data (Private)";
   const STATUS_OPTIONS = [
     { value: "not_started", label: "未着手" },
     { value: "studying", label: "学習中" },
@@ -41,6 +44,7 @@
       theme: "dark",
       cloudtechUrl: window.AWS_DATA.cloudtech.defaultUrl,
       activeExamId: window.AWS_DATA.targetExams[0].id,
+      updatedAt: null,
       exams: examStates,
       studyLogs: [],
       mockExams: []
@@ -68,8 +72,203 @@
 
   let state = loadState();
 
+  // ==================== GITHUB GIST SYNC ====================
+  let syncConfig = loadSyncConfig();
+  let syncDebounceTimer = null;
+  let lastSyncTime = null;
+
+  function loadSyncConfig() {
+    try {
+      const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : { token: "", gistId: "" };
+    } catch {
+      return { token: "", gistId: "" };
+    }
+  }
+
+  function saveSyncConfig() {
+    localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncConfig));
+  }
+
+  function setSyncUI(status, message) {
+    const dot = document.getElementById("syncStatusDot");
+    const text = document.getElementById("syncStatusText");
+    const detail = document.getElementById("syncDetailStatus");
+    const pullBtn = document.getElementById("syncPullBtn");
+    const pushBtn = document.getElementById("syncPushBtn");
+    const connected = !!(syncConfig.token && syncConfig.gistId);
+
+    if (dot) {
+      dot.className = "sync-dot" + (status === "synced" ? " synced" : status === "syncing" ? " syncing" : status === "error" ? " error" : "");
+    }
+    if (text) {
+      text.textContent =
+        status === "syncing" ? "同期中..." :
+        status === "synced" ? "同期済" :
+        status === "error" ? "同期エラー" : "Gist同期";
+    }
+    if (detail) detail.textContent = message;
+    if (pullBtn) pullBtn.disabled = !connected;
+    if (pushBtn) pushBtn.disabled = !connected;
+  }
+
+  function nowTimeStr() {
+    return new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  async function gistFetch(path, options = {}) {
+    const res = await fetch(`https://api.github.com${path}`, {
+      ...options,
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${syncConfig.token}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`GitHub API ${res.status}: ${errText.slice(0, 120)}`);
+    }
+    return res.json();
+  }
+
+  async function findExistingTrackerGist() {
+    const gists = await gistFetch("/gists?per_page=100");
+    return gists.find((g) => g.files && g.files[GIST_FILENAME]);
+  }
+
+  async function pushToGist(silent = false) {
+    if (!syncConfig.token || !syncConfig.gistId) return;
+    setSyncUI("syncing", "GitHub Gist へ保存中...");
+    try {
+      await gistFetch(`/gists/${syncConfig.gistId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          description: GIST_DESCRIPTION,
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(state, null, 2)
+            }
+          }
+        })
+      });
+      lastSyncTime = nowTimeStr();
+      setSyncUI("synced", `✓ 接続中 (Gist: ${syncConfig.gistId.slice(0, 8)}…) 最終同期: ${lastSyncTime}`);
+      if (!silent) showToast("☁ GitHub Gist に保存しました");
+    } catch (err) {
+      setSyncUI("error", `エラー: ${err.message}`);
+      if (!silent) showToast("Gist保存に失敗しました（トークンを確認してください）");
+    }
+  }
+
+  async function pullFromGist(forceApply = false, silent = false) {
+    if (!syncConfig.token || !syncConfig.gistId) return;
+    setSyncUI("syncing", "GitHub Gist から読み込み中...");
+    try {
+      const gist = await gistFetch(`/gists/${syncConfig.gistId}`);
+      const file = gist.files && gist.files[GIST_FILENAME];
+      if (!file || !file.content) {
+        await pushToGist(true);
+        return;
+      }
+      const remote = JSON.parse(file.content);
+      const localTs = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+      const remoteTs = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+
+      if (forceApply || remoteTs > localTs) {
+        const def = createDefaultState();
+        const merged = { ...def, ...remote, exams: { ...def.exams, ...(remote.exams || {}) } };
+        window.AWS_DATA.targetExams.forEach((exam) => {
+          const me = { ...def.exams[exam.id], ...(merged.exams[exam.id] || {}) };
+          me.cloudtech = { ...def.exams[exam.id].cloudtech, ...(me.cloudtech || {}) };
+          merged.exams[exam.id] = me;
+        });
+        state = merged;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyTheme();
+        const ctLink = document.getElementById("cloudtechQuickLink");
+        if (ctLink) ctLink.href = state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl;
+        renderAll();
+        lastSyncTime = nowTimeStr();
+        setSyncUI("synced", `✓ 接続中 (Gist: ${syncConfig.gistId.slice(0, 8)}…) 最新データを取得 (${lastSyncTime})`);
+        if (!silent) showToast("☁ Gistから最新データを読み込みました");
+      } else if (localTs > remoteTs) {
+        await pushToGist(true);
+        if (!silent) showToast("☁ この端末の最新データをGistに反映しました");
+      } else {
+        lastSyncTime = nowTimeStr();
+        setSyncUI("synced", `✓ 接続中 (Gist: ${syncConfig.gistId.slice(0, 8)}…) 同期済 (${lastSyncTime})`);
+        if (!silent) showToast("☁ データはすでに最新です");
+      }
+    } catch (err) {
+      setSyncUI("error", `エラー: ${err.message}`);
+      if (!silent) showToast("Gist読み込みに失敗しました");
+    }
+  }
+
+  async function connectAndSyncGist(token, manualGistId) {
+    syncConfig.token = token.trim();
+    syncConfig.gistId = manualGistId.trim();
+    if (!syncConfig.token) {
+      showToast("GitHubトークンを入力してください");
+      return;
+    }
+    setSyncUI("syncing", "GitHubに接続中...");
+    try {
+      if (!syncConfig.gistId) {
+        const existing = await findExistingTrackerGist();
+        if (existing) {
+          syncConfig.gistId = existing.id;
+          saveSyncConfig();
+          document.getElementById("gistIdInput").value = existing.id;
+          await pullFromGist(false, false);
+          return;
+        } else {
+          // Create new Secret Gist
+          if (!state.updatedAt) state.updatedAt = new Date().toISOString();
+          const created = await gistFetch("/gists", {
+            method: "POST",
+            body: JSON.stringify({
+              description: GIST_DESCRIPTION,
+              public: false,
+              files: {
+                [GIST_FILENAME]: {
+                  content: JSON.stringify(state, null, 2)
+                }
+              }
+            })
+          });
+          syncConfig.gistId = created.id;
+          saveSyncConfig();
+          document.getElementById("gistIdInput").value = created.id;
+          lastSyncTime = nowTimeStr();
+          setSyncUI("synced", `✓ 非公開Gistを新規作成しました (${created.id.slice(0, 8)}…)`);
+          showToast("🎉 非公開Gistを作成して同期を開始しました！");
+          return;
+        }
+      } else {
+        saveSyncConfig();
+        await pullFromGist(false, false);
+      }
+    } catch (err) {
+      setSyncUI("error", `接続失敗: ${err.message}`);
+      showToast("接続に失敗しました。トークンの gist 権限を確認してください");
+    }
+  }
+
+  function scheduleGistPush() {
+    if (!syncConfig.token || !syncConfig.gistId) return;
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      pushToGist(true);
+    }, 1500);
+  }
+
   function saveState() {
+    state.updatedAt = new Date().toISOString();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    scheduleGistPush();
   }
 
   function showToast(msg) {
@@ -1020,8 +1219,44 @@
     showToast("初期状態にリセットしました");
   });
 
+  // Sync Modal wiring
+  const syncModal = document.getElementById("syncModal");
+  document.getElementById("syncModalBtn").addEventListener("click", () => {
+    document.getElementById("gistTokenInput").value = syncConfig.token || "";
+    document.getElementById("gistIdInput").value = syncConfig.gistId || "";
+    syncModal.hidden = false;
+  });
+  document.getElementById("syncModalClose").addEventListener("click", () => {
+    syncModal.hidden = true;
+  });
+  syncModal.addEventListener("click", (e) => {
+    if (e.target === syncModal) syncModal.hidden = true;
+  });
+  document.getElementById("syncConfigForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    connectAndSyncGist(
+      document.getElementById("gistTokenInput").value,
+      document.getElementById("gistIdInput").value
+    );
+  });
+  document.getElementById("syncPullBtn").addEventListener("click", () => pullFromGist(true, false));
+  document.getElementById("syncPushBtn").addEventListener("click", () => pushToGist(false));
+  document.getElementById("syncDisconnectBtn").addEventListener("click", () => {
+    syncConfig = { token: "", gistId: "" };
+    saveSyncConfig();
+    document.getElementById("gistTokenInput").value = "";
+    document.getElementById("gistIdInput").value = "";
+    setSyncUI("idle", "未接続（ローカル保存のみ）");
+    showToast("Gist同期を解除しました");
+  });
+
   // Boot
   applyTheme();
   initStudyLogControls();
   renderAll();
+  if (syncConfig.token && syncConfig.gistId) {
+    pullFromGist(false, true);
+  } else {
+    setSyncUI("idle", "未接続（ローカル保存のみ）");
+  }
 })();

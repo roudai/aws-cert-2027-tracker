@@ -1023,6 +1023,127 @@ textarea.input {
   transform: translateY(0);
 }
 
+/* GitHub Gist Sync Status & Modal */
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sync-dot.synced {
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+}
+
+.sync-dot.syncing {
+  background: #38bdf8;
+  animation: pulseDot 1s infinite;
+}
+
+.sync-dot.error {
+  background: #ef4444;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.modal-header h2 {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.sync-status-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sync-btn-row,
+.sync-manual-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.sync-manual-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.sync-manual-row .btn,
+.sync-btn-row .btn {
+  justify-content: center;
+}
+
+.sync-guide {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid #38bdf8;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+}
+
+.sync-guide ol {
+  margin-top: 6px;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.sync-guide li {
+  margin-bottom: 4px;
+}
+
+.sync-guide a {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
 @media (max-width: 720px) {
   .app-shell {
     padding: 12px 12px calc(88px + env(safe-area-inset-bottom));
