@@ -347,7 +347,7 @@
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
     const btn = document.getElementById("themeToggle");
-    btn.textContent = state.theme === "dark" ? "☀️ ライト" : "🌙 ダーク";
+    if (btn) btn.textContent = state.theme === "dark" ? "☀️ ライトモード" : "🌙 ダークモード";
   }
 
   // ==================== RENDER: ROADMAP TAB ====================
@@ -1241,13 +1241,15 @@
     showToast("初期状態にリセットしました");
   });
 
-  // Sync Modal wiring
+  // Sync & Settings Modal wiring
   const syncModal = document.getElementById("syncModal");
-  document.getElementById("syncModalBtn").addEventListener("click", () => {
+  const openSettingsModal = () => {
     document.getElementById("gistTokenInput").value = syncConfig.token || "";
     document.getElementById("gistIdInput").value = syncConfig.gistId || "";
     syncModal.hidden = false;
-  });
+  };
+  document.getElementById("syncModalBtn").addEventListener("click", openSettingsModal);
+  document.getElementById("settingsModalBtn").addEventListener("click", openSettingsModal);
   document.getElementById("syncModalClose").addEventListener("click", () => {
     syncModal.hidden = true;
   });
