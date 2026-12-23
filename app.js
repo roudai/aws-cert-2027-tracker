@@ -35,7 +35,8 @@
           currentLap: 1,
           solvedInLap: 0,
           weakCount: 0,
-          lastAccuracy: null
+          lastAccuracy: null,
+          url: ""
         }
       };
     });
@@ -466,7 +467,7 @@
                 <strong>${exam.name}</strong>
                 <span class="tier-pill">${exam.tier}</span>
                 <span class="tier-pill">合格点 ${exam.passingScore}/1000・${exam.questions}問/${exam.timeMinutes}分</span>
-                <span class="ct-badge">☁ CloudTech ${es.cloudtech.currentLap}周目 (${es.cloudtech.solvedInLap}/${es.cloudtech.totalQuestions}問${es.cloudtech.lastAccuracy != null ? `・${es.cloudtech.lastAccuracy}%` : ""})</span>
+                <a href="${es.cloudtech.url || state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl}" target="_blank" rel="noopener" class="ct-badge" style="text-decoration:none" title="${exam.code}のCloudTechページを開く">☁ CloudTech ${es.cloudtech.currentLap}周目 (${es.cloudtech.solvedInLap}/${es.cloudtech.totalQuestions}問${es.cloudtech.lastAccuracy != null ? `・${es.cloudtech.lastAccuracy}%` : ""}) ↗</a>
               </div>
               <p class="synergy-text">${exam.synergy}</p>
               <div class="mini-progress-row">
@@ -617,6 +618,7 @@
 
     const container = document.getElementById("curriculumContent");
     const ct = es.cloudtech;
+    const examCtUrl = ct.url || state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl;
     const lapPct = ct.totalQuestions > 0 ? Math.min(100, Math.round((ct.solvedInLap / ct.totalQuestions) * 100)) : 0;
     const ctTip = (exam.cloudtechDefault && exam.cloudtechDefault.tip) || "";
 
@@ -646,7 +648,7 @@
               <strong>現在 ${ct.currentLap}周目 / 目標 ${ct.targetLaps}周</strong>
               <span class="muted">(${ct.solvedInLap} / ${ct.totalQuestions}問・${lapPct}%)</span>
             </div>
-            <a href="${state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl}" target="_blank" rel="noopener" class="btn btn-cloudtech" style="padding:5px 10px;font-size:12px">CloudTechで演習する ↗</a>
+            <a id="ctExamOpenLink" href="${examCtUrl}" target="_blank" rel="noopener" class="btn btn-cloudtech" style="padding:5px 10px;font-size:12px">${exam.code}をCloudTechで開く ↗</a>
           </div>
           <div class="progress-bar-bg" style="margin-bottom:12px">
             <div class="progress-bar-fill" style="width:${lapPct}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div>
@@ -678,8 +680,8 @@
             <button type="button" id="ctPlus25" class="btn btn-ghost">＋25問 進める</button>
             <button type="button" id="ctNextLap" class="btn btn-primary">🎉 周回完了 → ${ct.currentLap + 1}周目へ</button>
             <div class="ct-url-row">
-              <span class="muted" style="font-size:11px;white-space:nowrap">CloudTech URL:</span>
-              <input type="url" id="ctUrlInput" class="input input-sm ct-url-input" value="${state.cloudtechUrl || ""}" placeholder="https://..." />
+              <span class="muted" style="font-size:11px;white-space:nowrap">${exam.code} 専用URL:</span>
+              <input type="url" id="ctUrlInput" class="input input-sm ct-url-input" value="${ct.url || ""}" placeholder="https://kws-cloud-tech.com/... (${exam.code})" />
             </div>
           </div>
           ${ctTip ? `<div class="ct-tip">💡 <strong>${exam.code} CloudTech攻略ポイント:</strong> ${ctTip}</div>` : ""}
@@ -730,11 +732,12 @@
       showToast(`🎉 ${exam.code} ${ct.currentLap}周目に突入しました！`);
     });
     document.getElementById("ctUrlInput").addEventListener("change", (e) => {
-      const val = e.target.value.trim();
-      state.cloudtechUrl = val || window.AWS_DATA.cloudtech.defaultUrl;
-      document.getElementById("cloudtechQuickLink").href = state.cloudtechUrl;
+      ct.url = e.target.value.trim();
+      const openLink = document.getElementById("ctExamOpenLink");
+      if (openLink) openLink.href = ct.url || state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl;
       saveState();
-      showToast("CloudTechのリンクURLを更新しました");
+      renderRoadmap();
+      showToast(`${exam.code} 専用のCloudTech URLを保存しました`);
     });
 
     // Bind checkboxes
