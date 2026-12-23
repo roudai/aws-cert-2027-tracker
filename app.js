@@ -1210,6 +1210,19 @@
     e.target.value = "";
   });
 
+  document.getElementById("applyRecommendedScheduleBtn").addEventListener("click", () => {
+    if (!confirm("CloudTech問題数（計2,585問）ベースの新推奨スケジュール（開始日・目標受験日・目安時間）を反映しますか？\n※学習ログやチェック済み項目は消えません。")) return;
+    window.AWS_DATA.targetExams.forEach((exam) => {
+      const es = state.exams[exam.id];
+      es.startDate = exam.startDate;
+      es.targetDate = exam.targetDate;
+      es.targetHours = exam.targetHours;
+    });
+    saveState();
+    renderAll();
+    showToast("📅 問題数ベースの推奨スケジュールを反映しました！");
+  });
+
   document.getElementById("resetBtn").addEventListener("click", () => {
     if (!confirm("すべての進捗・学習ログ・模試記録を初期状態に戻しますか？")) return;
     state = createDefaultState();
