@@ -31,11 +31,11 @@
         memo: "",
         cloudtech: {
           totalQuestions: (exam.cloudtechDefault && exam.cloudtechDefault.totalQuestions) || 200,
-          targetLaps: (exam.cloudtechDefault && exam.cloudtechDefault.targetLaps) || 3,
-          currentLap: 1,
-          solvedInLap: 0,
-          weakCount: 0,
-          lastAccuracy: null,
+          answered: 0,
+          mastered: 0,
+          almost: 0,
+          vague: 0,
+          weak: 0,
           url: (exam.cloudtechDefault && exam.cloudtechDefault.url) || ""
         }
       };
@@ -451,6 +451,10 @@
         const es = state.exams[exam.id];
         const readiness = getExamReadiness(exam);
         const mins = getExamStudyMinutes(exam.id);
+        const ct = es.cloudtech;
+        const ctDenom = ct.totalQuestions || 1;
+        const masteredPct = Math.round(((ct.mastered || 0) / ctDenom) * 100);
+        const almostPct = Math.round(((ct.almost || 0) / ctDenom) * 100);
         const statusOpts = STATUS_OPTIONS.map(
           (o) => `<option value="${o.value}" ${es.status === o.value ? "selected" : ""}>${o.label}</option>`
         ).join("");
@@ -470,7 +474,7 @@
                 <strong>${exam.name}</strong>
                 <span class="tier-pill">${exam.tier}</span>
                 <span class="tier-pill">合格点 ${exam.passingScore}/1000・${exam.questions}問/${exam.timeMinutes}分</span>
-                <a href="${es.cloudtech.url || state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl}" target="_blank" rel="noopener" class="ct-badge" style="text-decoration:none" title="${exam.code}のCloudTechページを開く">☁ CloudTech ${es.cloudtech.currentLap}周目 (${es.cloudtech.solvedInLap}/${es.cloudtech.totalQuestions}問${es.cloudtech.lastAccuracy != null ? `・${es.cloudtech.lastAccuracy}%` : ""}) ↗</a>
+                <a href="${ct.url || state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl}" target="_blank" rel="noopener" class="ct-badge" style="text-decoration:none" title="${exam.code}のCloudTechページを開く">☁ 回答 ${ct.answered || 0}/${ct.totalQuestions}問・定着 ${masteredPct}% (ほぼ定着 ${almostPct}%) ↗</a>
               </div>
               <p class="synergy-text">${exam.synergy}</p>
               <div class="mini-progress-row">
@@ -610,10 +614,6 @@
               <div class="progress-bar-fill" style="width:${prog.pct}%;background:${exam.color}"></div>
             </div>
             <ul class="task-list">${baseItems}${customItems}</ul>
-            <form class="inline-add-form" data-add-task-domain="${d.id}">
-              <input type="text" class="input" placeholder="このドメインに学習タスクを追加..." required />
-              <button type="submit" class="btn btn-ghost">＋ 追加</button>
-            </form>
           </div>
         `;
       })
@@ -622,7 +622,14 @@
     const container = document.getElementById("curriculumContent");
     const ct = es.cloudtech;
     const examCtUrl = ct.url || state.cloudtechUrl || window.AWS_DATA.cloudtech.defaultUrl;
-    const lapPct = ct.totalQuestions > 0 ? Math.min(100, Math.round((ct.solvedInLap / ct.totalQuestions) * 100)) : 0;
+    const totalQ = Math.max(1, ct.totalQuestions || 1);
+    const answered = ct.answered || 0;
+    const mastered = ct.mastered || 0;
+    const almost = ct.almost || 0;
+    const vague = ct.vague || 0;
+    const weak = ct.weak || 0;
+    const pctOf = (n) => Math.round((n / totalQ) * 100);
+    const unclassifiedAnswered = Math.max(0, answered - (mastered + almost + vague + weak));
     const ctTip = (exam.cloudtechDefault && exam.cloudtechDefault.tip) || "";
 
     container.innerHTML = `
@@ -643,48 +650,53 @@
           </div>
         </div>
 
-        <!-- CloudTech 問題集・周回トラッカー -->
+        <!-- CloudTech 学習履歴トラッカー -->
         <div class="ct-card">
           <div class="ct-header">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="ct-badge">☁ CloudTech 問題集トラッカー</span>
-              <strong>現在 ${ct.currentLap}周目 / 目標 ${ct.targetLaps}周</strong>
-              <span class="muted">(${ct.solvedInLap} / ${ct.totalQuestions}問・${lapPct}%)</span>
+              <span class="ct-badge">☁ CloudTech 学習履歴</span>
+              <strong>${answered} / ${ct.totalQuestions}問 回答済み (${pctOf(answered)}%)</strong>
+              <span class="muted">定着+ほぼ定着: ${pctOf(mastered + almost)}%</span>
             </div>
             <a id="ctExamOpenLink" href="${examCtUrl}" target="_blank" rel="noopener" class="btn btn-cloudtech" style="padding:5px 10px;font-size:12px">${exam.code}をCloudTechで開く ↗</a>
           </div>
-          <div class="progress-bar-bg" style="margin-bottom:12px">
-            <div class="progress-bar-fill" style="width:${lapPct}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div>
+          <div class="ct-stacked-bar" title="定着:${mastered} / ほぼ定着:${almost} / うろ覚え:${vague} / 苦手:${weak} / その他回答済:${unclassifiedAnswered}">
+            <div class="ct-seg-mastered" style="width:${Math.min(100, (mastered / totalQ) * 100)}%"></div>
+            <div class="ct-seg-almost" style="width:${Math.min(100, (almost / totalQ) * 100)}%"></div>
+            <div class="ct-seg-vague" style="width:${Math.min(100, (vague / totalQ) * 100)}%"></div>
+            <div class="ct-seg-weak" style="width:${Math.min(100, (weak / totalQ) * 100)}%"></div>
+            <div class="ct-seg-answered" style="width:${Math.min(100, (unclassifiedAnswered / totalQ) * 100)}%"></div>
           </div>
           <div class="ct-grid">
             <div class="ct-stat">
-              <label>総問題数 (変更可)</label>
-              <input type="number" id="ctTotal" class="input" min="10" max="2000" value="${ct.totalQuestions}" />
+              <label><span>総問題数</span></label>
+              <input type="number" id="ctTotal" class="input" min="1" max="2000" value="${ct.totalQuestions}" />
             </div>
             <div class="ct-stat">
-              <label>現在の周回数</label>
-              <input type="number" id="ctLap" class="input" min="1" max="20" value="${ct.currentLap}" />
+              <label><span>回答済み</span><strong>${pctOf(answered)}%</strong></label>
+              <input type="number" id="ctAnswered" class="input" min="0" max="2000" value="${answered}" />
             </div>
-            <div class="ct-stat">
-              <label>この周の演習済問数</label>
-              <input type="number" id="ctSolved" class="input" min="0" max="2000" value="${ct.solvedInLap}" />
+            <div class="ct-stat ct-mastered">
+              <label><span>定着</span><strong>${pctOf(mastered)}%</strong></label>
+              <input type="number" id="ctMastered" class="input" min="0" max="2000" value="${mastered}" />
             </div>
-            <div class="ct-stat">
-              <label>誤答・要復習フラグ数</label>
-              <input type="number" id="ctWeak" class="input" min="0" max="2000" value="${ct.weakCount}" />
+            <div class="ct-stat ct-almost">
+              <label><span>ほぼ定着</span><strong>${pctOf(almost)}%</strong></label>
+              <input type="number" id="ctAlmost" class="input" min="0" max="2000" value="${almost}" />
             </div>
-            <div class="ct-stat">
-              <label>直近正答率 (%)</label>
-              <input type="number" id="ctAcc" class="input" min="0" max="100" placeholder="例: 82" value="${ct.lastAccuracy != null ? ct.lastAccuracy : ""}" />
+            <div class="ct-stat ct-vague">
+              <label><span>うろ覚え</span><strong>${pctOf(vague)}%</strong></label>
+              <input type="number" id="ctVague" class="input" min="0" max="2000" value="${vague}" />
+            </div>
+            <div class="ct-stat ct-weak">
+              <label><span>苦手</span><strong>${pctOf(weak)}%</strong></label>
+              <input type="number" id="ctWeak" class="input" min="0" max="2000" value="${weak}" />
             </div>
           </div>
           <div class="ct-actions">
-            <button type="button" id="ctPlus10" class="btn btn-ghost">＋10問 進める</button>
-            <button type="button" id="ctPlus25" class="btn btn-ghost">＋25問 進める</button>
-            <button type="button" id="ctNextLap" class="btn btn-primary">🎉 周回完了 → ${ct.currentLap + 1}周目へ</button>
-            <div class="ct-url-row">
+            <div class="ct-url-row" style="margin-left:0;width:100%">
               <span class="muted" style="font-size:11px;white-space:nowrap">${exam.code} 専用URL:</span>
-              <input type="url" id="ctUrlInput" class="input input-sm ct-url-input" value="${ct.url || ""}" placeholder="https://kws-cloud-tech.com/... (${exam.code})" />
+              <input type="url" id="ctUrlInput" class="input input-sm ct-url-input" style="flex:1;width:100%" value="${ct.url || ""}" placeholder="https://kws-cloud-tech.com/lessons/... (${exam.code})" />
             </div>
           </div>
           ${ctTip ? `<div class="ct-tip">💡 <strong>${exam.code} CloudTech攻略ポイント:</strong> ${ctTip}</div>` : ""}
@@ -703,36 +715,17 @@
     // Bind CloudTech Tracker events
     const syncCt = () => {
       ct.totalQuestions = Math.max(1, Number(document.getElementById("ctTotal").value) || 1);
-      ct.currentLap = Math.max(1, Number(document.getElementById("ctLap").value) || 1);
-      ct.solvedInLap = Math.max(0, Number(document.getElementById("ctSolved").value) || 0);
-      ct.weakCount = Math.max(0, Number(document.getElementById("ctWeak").value) || 0);
-      const accRaw = document.getElementById("ctAcc").value;
-      ct.lastAccuracy = accRaw === "" ? null : Math.min(100, Math.max(0, Number(accRaw)));
+      ct.answered = Math.max(0, Number(document.getElementById("ctAnswered").value) || 0);
+      ct.mastered = Math.max(0, Number(document.getElementById("ctMastered").value) || 0);
+      ct.almost = Math.max(0, Number(document.getElementById("ctAlmost").value) || 0);
+      ct.vague = Math.max(0, Number(document.getElementById("ctVague").value) || 0);
+      ct.weak = Math.max(0, Number(document.getElementById("ctWeak").value) || 0);
       saveState();
       renderRoadmap();
       renderCurriculum();
     };
-    ["ctTotal", "ctLap", "ctSolved", "ctWeak", "ctAcc"].forEach((id) => {
+    ["ctTotal", "ctAnswered", "ctMastered", "ctAlmost", "ctVague", "ctWeak"].forEach((id) => {
       document.getElementById(id).addEventListener("change", syncCt);
-    });
-    document.getElementById("ctPlus10").addEventListener("click", () => {
-      ct.solvedInLap = Math.min(ct.totalQuestions, ct.solvedInLap + 10);
-      saveState();
-      renderAll();
-      showToast(`${exam.code} CloudTech演習 +10問 (${ct.solvedInLap}/${ct.totalQuestions})`);
-    });
-    document.getElementById("ctPlus25").addEventListener("click", () => {
-      ct.solvedInLap = Math.min(ct.totalQuestions, ct.solvedInLap + 25);
-      saveState();
-      renderAll();
-      showToast(`${exam.code} CloudTech演習 +25問 (${ct.solvedInLap}/${ct.totalQuestions})`);
-    });
-    document.getElementById("ctNextLap").addEventListener("click", () => {
-      ct.currentLap += 1;
-      ct.solvedInLap = 0;
-      saveState();
-      renderAll();
-      showToast(`🎉 ${exam.code} ${ct.currentLap}周目に突入しました！`);
     });
     document.getElementById("ctUrlInput").addEventListener("change", (e) => {
       ct.url = e.target.value.trim();
