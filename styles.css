@@ -1046,6 +1046,29 @@ textarea.input {
   font-weight: 800;
 }
 
+.held-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.held-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.held-group-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 .held-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));

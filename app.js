@@ -1162,43 +1162,82 @@
       }
     }
 
-    grid.innerHTML = list
-      .map((c) => {
-        const hasExpiry = !!c.expiry;
-        const rem = hasExpiry ? daysBetween(today, c.expiry) : null;
-        const statusLabel = !hasExpiry
-          ? "無期限"
-          : rem >= 0
-            ? `残り ${rem} 日`
-            : "期限切れ";
-        const statusColor = !hasExpiry
-          ? "var(--muted)"
-          : c.highlight || rem <= 300
-            ? "#ef4444"
-            : "#10b981";
-        const tagOpen = c.publicUrl
-          ? `<a href="${c.publicUrl}" target="_blank" rel="noopener" class="held-card ${c.highlight ? "highlight" : ""}">`
-          : `<div class="held-card ${c.highlight ? "highlight" : ""}">`;
-        const tagClose = c.publicUrl ? `</a>` : `</div>`;
-        const noteText = c.highlight
-          ? "2027/9/14 期限切れ → 期限切れ直後に再取得＆SAP連続受験"
-          : (c.note || "");
+    const TIER_ORDER = [
+      { key: "Professional", label: "Professional", color: "#38bdf8" },
+      { key: "Specialty", label: "Specialty", color: "#a855f7" },
+      { key: "Associate", label: "Associate", color: "#3b82f6" },
+      { key: "Foundational", label: "Foundational", color: "#64748b" },
+      { key: "Business", label: "Business", color: "#ec4899" },
+      { key: "Early Adopter", label: "Early Adopter", color: "#f59e0b" }
+    ];
 
+    const grouped = new Map();
+    list.forEach((c) => {
+      const k = c.tier || "その他";
+      if (!grouped.has(k)) grouped.set(k, []);
+      grouped.get(k).push(c);
+    });
+
+    const orderedKeys = [
+      ...TIER_ORDER.filter((t) => grouped.has(t.key)),
+      ...[...grouped.keys()]
+        .filter((k) => !TIER_ORDER.some((t) => t.key === k))
+        .map((k) => ({ key: k, label: k, color: "#94a3b8" }))
+    ];
+
+    const renderBadgeCard = (c) => {
+      const hasExpiry = !!c.expiry;
+      const rem = hasExpiry ? daysBetween(today, c.expiry) : null;
+      const statusLabel = !hasExpiry
+        ? "無期限"
+        : rem >= 0
+          ? `残り ${rem} 日`
+          : "期限切れ";
+      const statusColor = !hasExpiry
+        ? "var(--muted)"
+        : c.highlight || rem <= 300
+          ? "#ef4444"
+          : "#10b981";
+      const tagOpen = c.publicUrl
+        ? `<a href="${c.publicUrl}" target="_blank" rel="noopener" class="held-card ${c.highlight ? "highlight" : ""}">`
+        : `<div class="held-card ${c.highlight ? "highlight" : ""}">`;
+      const tagClose = c.publicUrl ? `</a>` : `</div>`;
+      const noteText = c.highlight
+        ? "2027/9/14 期限切れ → 期限切れ直後に再取得＆SAP連続受験"
+        : (c.note || "");
+
+      return `
+        ${tagOpen}
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="tier-pill">${c.tier}</span>
+            <span style="font-size:12px;font-weight:800;color:${statusColor}">${statusLabel}</span>
+          </div>
+          <div class="held-card-body">
+            ${c.imageUrl ? `<img src="${c.imageUrl}" alt="${c.name}" class="held-badge-img" loading="lazy" />` : ""}
+            <div style="min-width:0">
+              <div class="held-name">${c.name}</div>
+              <div class="held-expiry">${hasExpiry ? `有効期限: ${c.expiry}` : `発行日: ${c.issued || "-"}`}</div>
+            </div>
+          </div>
+          ${noteText ? `<div class="held-note">${noteText}</div>` : ""}
+        ${tagClose}
+      `;
+    };
+
+    grid.innerHTML = orderedKeys
+      .map((tier) => {
+        const items = grouped.get(tier.key) || [];
         return `
-          ${tagOpen}
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="tier-pill">${c.tier}</span>
-              <span style="font-size:12px;font-weight:800;color:${statusColor}">${statusLabel}</span>
+          <div class="held-group">
+            <div class="held-group-header">
+              <span class="legend-dot" style="background:${tier.color}"></span>
+              <span>${tier.label}</span>
+              <span class="held-group-count">(${items.length})</span>
             </div>
-            <div class="held-card-body">
-              ${c.imageUrl ? `<img src="${c.imageUrl}" alt="${c.name}" class="held-badge-img" loading="lazy" />` : ""}
-              <div style="min-width:0">
-                <div class="held-name">${c.name}</div>
-                <div class="held-expiry">${hasExpiry ? `有効期限: ${c.expiry}` : `発行日: ${c.issued || "-"}`}</div>
-              </div>
+            <div class="held-grid">
+              ${items.map(renderBadgeCard).join("")}
             </div>
-            ${noteText ? `<div class="held-note">${noteText}</div>` : ""}
-          ${tagClose}
+          </div>
         `;
       })
       .join("");
