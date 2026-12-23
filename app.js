@@ -1337,7 +1337,7 @@
   };
 
   function getBookmarkletCode() {
-    const fn = `(function(){var t=(document.body.innerText||"").replace(/\\r/g,"");var mEx=t.match(/([A-Z]{3})\\s*のログを削除/);var ex=mEx?mEx[1]:"";if(!ex||!/^(AIP|DOP|SCS|SAA|SAP)$/.test(ex)){ex=(prompt("同期する試験コードを入力 (AIP / DOP / SCS / SAA / SAP)",ex||"AIP")||"").trim().toUpperCase();}if(!/^(AIP|DOP|SCS|SAA|SAP)$/.test(ex)){alert("対応試験コード(AIP/DOP/SCS/SAA/SAP)を指定してください");return;}var g=function(r){var m=t.match(r);return m?(m[1]||m[2]||"0"):"0";};var ans=g(/(?:(\\d+)\\s*\\/\\s*)?(\\d+)\\s*問\\s*回答済み/);var mas=g(/(\\d+)\\s*定着/);var alm=g(/(\\d+)\\s*ほぼ定着/);var vag=g(/(\\d+)\\s*うろ覚え/);var wk=g(/(\\d+)\\s*苦手/);var q="exam="+ex+"&answered="+ans+"&mastered="+mas+"&almost="+alm+"&vague="+vag+"&weak="+wk;window.open("${APP_PUBLIC_URL}#ct-import="+q,"_blank");})();`;
+    const fn = `(function(){var t=(document.body.innerText||"").replace(/\\r/g,"");var mEx=t.match(/([A-Z]{3})\\s*のログを削除/);var ex=mEx?mEx[1]:"";if(!ex||!/^(AIP|DOP|SCS|SAA|SAP)$/.test(ex)){ex=(prompt("同期する試験コードを入力 (AIP / DOP / SCS / SAA / SAP)",ex||"AIP")||"").trim().toUpperCase();}if(!/^(AIP|DOP|SCS|SAA|SAP)$/.test(ex)){alert("対応試験コード(AIP/DOP/SCS/SAA/SAP)を指定してください");return;}var g=function(r){var m=t.match(r);return m?(m[1]||m[2]||"0"):"0";};var ans=g(/(?:(\\d+)\\s*\\/\\s*)?(\\d+)\\s*問\\s*回答済み/);var mas=g(/(\\d+)\\s*定着/);var alm=g(/(\\d+)\\s*ほぼ定着/);var vag=g(/(\\d+)\\s*うろ覚え/);var wk=g(/(\\d+)\\s*苦手/);var q="exam="+ex+"&answered="+ans+"&mastered="+mas+"&almost="+alm+"&vague="+vag+"&weak="+wk;window.open("${APP_PUBLIC_URL}#ct-import="+q,"aws_cert_2027_tracker");})();`;
     return "javascript:" + fn;
   }
 
@@ -1422,6 +1422,14 @@
     document.getElementById("gistIdInput").value = "";
     setSyncUI("idle", "未接続（ローカル保存のみ）");
     showToast("Gist同期を解除しました");
+  });
+
+  window.addEventListener("hashchange", () => {
+    const incoming = parseCloudTechImportHash();
+    if (incoming) {
+      applyCloudTechImport(incoming);
+      if (syncConfig.token && syncConfig.gistId) pushToGist(true);
+    }
   });
 
   // Boot
