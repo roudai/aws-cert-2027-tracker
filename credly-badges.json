@@ -1,0 +1,97 @@
+{
+  "username": "akihiro-ishida.e603afd0",
+  "profileUrl": "https://www.credly.com/users/akihiro-ishida.e603afd0",
+  "syncedAt": "2026-12-23T02:22:27Z",
+  "badges": [
+    {
+      "id": "ccc8b290-b074-4928-a29b-47c3c7c17e14",
+      "name": "AWS Certified Solutions Architect – Associate",
+      "tier": "Associate",
+      "issued": "2024-09-14",
+      "expiry": "2027-09-14",
+      "imageUrl": "https://images.credly.com/images/0e284c3f-5164-4b21-8660-0d84737941bc/image.png",
+      "publicUrl": "https://www.credly.com/badges/ccc8b290-b074-4928-a29b-47c3c7c17e14/public_url",
+      "highlight": true
+    },
+    {
+      "id": "6dd97327-7d35-4ac4-867c-6bffc610d15b",
+      "name": "AWS Certified AI Practitioner",
+      "tier": "Foundational",
+      "issued": "2025-09-06",
+      "expiry": "2028-10-04",
+      "imageUrl": "https://images.credly.com/images/4d4693bb-530e-4bca-9327-de07f3aa2348/image.png",
+      "publicUrl": "https://www.credly.com/badges/6dd97327-7d35-4ac4-867c-6bffc610d15b/public_url",
+      "highlight": false
+    },
+    {
+      "id": "6d150071-9d81-4364-b2f0-8f5344164d04",
+      "name": "AWS Certified Machine Learning Engineer – Associate",
+      "tier": "Associate",
+      "issued": "2025-10-04",
+      "expiry": "2028-10-04",
+      "imageUrl": "https://images.credly.com/images/1a634b4e-3d6b-4a74-b118-c0dcb429e8d2/image.png",
+      "publicUrl": "https://www.credly.com/badges/6d150071-9d81-4364-b2f0-8f5344164d04/public_url",
+      "highlight": false
+    },
+    {
+      "id": "71d2fdc3-17b2-469e-9d1e-3eeb7cd6e7e5",
+      "name": "AWS Certified Developer – Associate",
+      "tier": "Associate",
+      "issued": "2026-07-04",
+      "expiry": "2029-07-04",
+      "imageUrl": "https://images.credly.com/images/b9feab85-1a43-4f6c-99a5-631b88d5461b/image.png",
+      "publicUrl": "https://www.credly.com/badges/71d2fdc3-17b2-469e-9d1e-3eeb7cd6e7e5/public_url",
+      "highlight": false
+    },
+    {
+      "id": "49598b3f-5283-498a-ade9-736e62d802e3",
+      "name": "AWS Certified Data Engineer – Associate",
+      "tier": "Associate",
+      "issued": "2026-10-17",
+      "expiry": "2029-10-17",
+      "imageUrl": "https://images.credly.com/images/e5c85d7f-4e50-431e-b5af-fa9d9b0596e7/image.png",
+      "publicUrl": "https://www.credly.com/badges/49598b3f-5283-498a-ade9-736e62d802e3/public_url",
+      "highlight": false
+    },
+    {
+      "id": "d46d5089-e2b8-4f4a-8def-f84bdca5c5c4",
+      "name": "AWS Certified AI Business Strategist",
+      "tier": "Business",
+      "issued": "2026-11-01",
+      "expiry": "2029-11-01",
+      "imageUrl": "https://images.credly.com/images/ed8c832e-b100-4ab8-8864-2fddb2e87b04/blob",
+      "publicUrl": "https://www.credly.com/badges/d46d5089-e2b8-4f4a-8def-f84bdca5c5c4/public_url",
+      "highlight": false
+    },
+    {
+      "id": "4e42e7d7-38c9-4a49-959a-afa517e97ce9",
+      "name": "AWS Certified Cloud Practitioner",
+      "tier": "Foundational",
+      "issued": "2024-08-31",
+      "expiry": "2029-11-08",
+      "imageUrl": "https://images.credly.com/images/00634f82-b07f-4bbd-a6bb-53de397fc3a6/image.png",
+      "publicUrl": "https://www.credly.com/badges/4e42e7d7-38c9-4a49-959a-afa517e97ce9/public_url",
+      "highlight": false
+    },
+    {
+      "id": "cee6744a-c3db-456b-883b-a80c4057eaef",
+      "name": "AWS Certified CloudOps Engineer – Associate",
+      "tier": "Associate",
+      "issued": "2026-11-08",
+      "expiry": "2029-11-08",
+      "imageUrl": "https://images.credly.com/images/88a6405e-0f26-442a-95ed-f9b9db4c857e/blob",
+      "publicUrl": "https://www.credly.com/badges/cee6744a-c3db-456b-883b-a80c4057eaef/public_url",
+      "highlight": false
+    },
+    {
+      "id": "f2f989a3-6915-4442-90a0-9004639d1f0f",
+      "name": "AWS Certified AI Business Strategist Early Adopter",
+      "tier": "Early Adopter",
+      "issued": "2026-11-01",
+      "expiry": null,
+      "imageUrl": "https://images.credly.com/images/b7716dcd-7fd1-4cb2-bcc8-23685f1bcdd8/blob",
+      "publicUrl": "https://www.credly.com/badges/f2f989a3-6915-4442-90a0-9004639d1f0f/public_url",
+      "highlight": false
+    }
+  ]
+}

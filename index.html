@@ -269,9 +269,12 @@
           <div class="card-header">
             <div>
               <h2>現在の保有資格 &amp; 有効期限ウォッチ</h2>
-              <p class="muted">2026年12月23日時点の保有バッジ（全8資格 + Early Adopterバッジ1つ）</p>
+              <p class="muted" id="heldMetaText">Credly連携データ読み込み中...</p>
             </div>
-            <div class="badge-count">Associate全冠達成済 🎉</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <div class="badge-count" id="heldCountBadge">保有バッジ</div>
+              <a href="https://github.com/roudai/aws-cert-2027-tracker/actions/workflows/sync-credly.yml" target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:12px" title="合格後にGitHub Actionsから手動でCredly再同期">🔄 Credly再同期 ↗</a>
+            </div>
           </div>
           <div class="held-grid" id="heldGrid"></div>
         </div>

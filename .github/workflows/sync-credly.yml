@@ -1,0 +1,29 @@
+name: Sync Credly Badges
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-credly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Credly badges
+        run: python3 scripts/fetch_credly.py
+
+      - name: Commit updated credly-badges.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet credly-badges.json; then
+            echo "No changes in Credly badges."
+          else
+            git add credly-badges.json
+            git commit -m "chore: sync AWS badges from Credly"
+            git push
+          fi

@@ -1124,25 +1124,81 @@
     `;
   }
 
-  // ==================== RENDER: HELD CERTS ====================
+  // ==================== RENDER: HELD CERTS (CREDLY) ====================
+  let credlyData = null;
+
+  async function loadCredlyBadges() {
+    try {
+      const res = await fetch("./credly-badges.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error("not found");
+      credlyData = await res.json();
+      renderHeld();
+    } catch {
+      // Fallback to data.js when opened via file://
+      renderHeld();
+    }
+  }
+
   function renderHeld() {
     const today = todayISO();
     const grid = document.getElementById("heldGrid");
-    grid.innerHTML = window.AWS_DATA.heldCertifications
+    const metaEl = document.getElementById("heldMetaText");
+    const countEl = document.getElementById("heldCountBadge");
+    const list = (credlyData && credlyData.badges && credlyData.badges.length > 0)
+      ? credlyData.badges
+      : window.AWS_DATA.heldCertifications;
+
+    if (countEl) {
+      countEl.textContent = `保有バッジ ${list.length}個 🏅`;
+    }
+    if (metaEl) {
+      if (credlyData && credlyData.syncedAt) {
+        const syncedDate = new Date(credlyData.syncedAt).toLocaleString("ja-JP", {
+          year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+        });
+        metaEl.innerHTML = `Credly連携済（最終取得: ${syncedDate}）｜ <a href="${credlyData.profileUrl}" target="_blank" rel="noopener" style="color:#38bdf8">Credlyプロフィール ↗</a>`;
+      } else {
+        metaEl.textContent = "ローカルキャッシュ表示中（GitHub Pages上でCredly連携データが表示されます）";
+      }
+    }
+
+    grid.innerHTML = list
       .map((c) => {
-        const rem = daysBetween(today, c.expiry);
+        const hasExpiry = !!c.expiry;
+        const rem = hasExpiry ? daysBetween(today, c.expiry) : null;
+        const statusLabel = !hasExpiry
+          ? "無期限"
+          : rem >= 0
+            ? `残り ${rem} 日`
+            : "期限切れ";
+        const statusColor = !hasExpiry
+          ? "var(--muted)"
+          : c.highlight || rem <= 300
+            ? "#ef4444"
+            : "#10b981";
+        const tagOpen = c.publicUrl
+          ? `<a href="${c.publicUrl}" target="_blank" rel="noopener" class="held-card ${c.highlight ? "highlight" : ""}">`
+          : `<div class="held-card ${c.highlight ? "highlight" : ""}">`;
+        const tagClose = c.publicUrl ? `</a>` : `</div>`;
+        const noteText = c.highlight
+          ? "2027/9/14 期限切れ → 期限切れ直後に再取得＆SAP連続受験"
+          : (c.note || "");
+
         return `
-          <div class="held-card ${c.highlight ? "highlight" : ""}">
+          ${tagOpen}
             <div style="display:flex;justify-content:space-between;align-items:center">
               <span class="tier-pill">${c.tier}</span>
-              <span style="font-size:12px;font-weight:800;color:${c.highlight ? "#ef4444" : "#10b981"}">
-                ${rem >= 0 ? `残り ${rem} 日` : "期限切れ"}
-              </span>
+              <span style="font-size:12px;font-weight:800;color:${statusColor}">${statusLabel}</span>
             </div>
-            <div class="held-name">${c.name}</div>
-            <div class="held-expiry">有効期限: ${c.expiry}</div>
-            ${c.note ? `<div class="held-note">${c.note}</div>` : ""}
-          </div>
+            <div class="held-card-body">
+              ${c.imageUrl ? `<img src="${c.imageUrl}" alt="${c.name}" class="held-badge-img" loading="lazy" />` : ""}
+              <div style="min-width:0">
+                <div class="held-name">${c.name}</div>
+                <div class="held-expiry">${hasExpiry ? `有効期限: ${c.expiry}` : `発行日: ${c.issued || "-"}`}</div>
+              </div>
+            </div>
+            ${noteText ? `<div class="held-note">${noteText}</div>` : ""}
+          ${tagClose}
         `;
       })
       .join("");
@@ -1333,6 +1389,7 @@
   applyTheme();
   initStudyLogControls();
   renderAll();
+  loadCredlyBadges();
   const pendingImport = parseCloudTechImportHash();
   if (syncConfig.token && syncConfig.gistId) {
     pullFromGist(false, true).then(() => {

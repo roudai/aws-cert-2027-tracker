@@ -1059,7 +1059,15 @@ textarea.input {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.held-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
 }
 
 .held-card.highlight {
@@ -1067,9 +1075,24 @@ textarea.input {
   box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
 }
 
+.held-card-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.held-badge-img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
 .held-name {
   font-weight: 800;
   font-size: 14px;
+  line-height: 1.35;
 }
 
 .held-expiry {
