@@ -66,6 +66,9 @@
         if (!mergedExam.cloudtech.url && exam.cloudtechDefault && exam.cloudtechDefault.url) {
           mergedExam.cloudtech.url = exam.cloudtechDefault.url;
         }
+        if (exam.id === "aip-c01" && mergedExam.startDate === "2027-01-04") {
+          mergedExam.startDate = "2026-12-23";
+        }
         merged.exams[exam.id] = mergedExam;
       });
       return merged;
@@ -390,14 +393,8 @@
       </div>
     `;
 
-    // Voucher savings summary
-    const fullFee = exams.reduce((a, e) => a + e.feeUsd, 0);
-    const halfFee = Math.round(fullFee / 2);
-    document.getElementById("voucherSummary").textContent =
-      `50%割引バウチャー連鎖: $${fullFee} → $${halfFee}（$${fullFee - halfFee}節約）`;
-
-    // Gantt Chart (Jan 1 2027 - Dec 31 2027)
-    const yearStart = new Date("2027-01-01T00:00:00").getTime();
+    // Gantt Chart (Dec 23 2026 - Dec 31 2027)
+    const yearStart = new Date("2026-12-23T00:00:00").getTime();
     const yearEnd = new Date("2027-12-31T23:59:59").getTime();
     const yearSpan = yearEnd - yearStart;
 

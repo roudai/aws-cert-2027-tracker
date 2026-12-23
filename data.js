@@ -89,7 +89,7 @@ window.AWS_DATA = {
       name: "AWS Certified Generative AI Developer – Professional",
       tier: "Professional",
       color: "#a855f7",
-      startDate: "2027-01-04",
+      startDate: "2026-12-23",
       targetDate: "2027-03-06",
       targetHours: 80,
       passingScore: 750,
@@ -97,7 +97,7 @@ window.AWS_DATA = {
       questions: 75,
       timeMinutes: 180,
       feeUsd: 300,
-      cloudtechDefault: { totalQuestions: 322, targetLaps: 3, url: "https://kws-cloud-tech.com/lessons/aip/", tip: "全322問。1周目(約30日・1日11問ペース)→2周目(弱点潰し20日)→3周目＆公式Skill Builder補完(12日)で3月上旬に突破。" },
+      cloudtechDefault: { totalQuestions: 322, targetLaps: 3, url: "https://kws-cloud-tech.com/lessons/aip/", tip: "全322問・12/23スタート(73日間)。年末年始に1周目を先行スタートして、2〜3周目＆公式Skill Builder補完で3/6(土)に余裕を持って突破。" },
       synergy: "2026年秋に取得済みのAI Practitioner / MLA / AI Business Strategist / DVAの勢いをそのまま活かせる。ここで学ぶBedrock・RAG・Guardrailsは最終ボスSAP-C03 Domain 1にも直結。",
       domains: [
         {
