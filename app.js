@@ -1231,8 +1231,73 @@
     showToast("初期状態にリセットしました");
   });
 
+  // ==================== CLOUDTECH BOOKMARKLET IMPORT ====================
+  const APP_PUBLIC_URL = "https://roudai.github.io/aws-cert-2027-tracker/";
+  const EXAM_PREFIX_MAP = {
+    AIP: "aip-c01",
+    DOP: "dop-c02",
+    SCS: "scs-c03",
+    SAA: "saa-c03",
+    SAP: "sap-c03"
+  };
+
+  function getBookmarkletCode() {
+    const fn = `(function(){var t=document.body.innerText||"";var mEx=t.match(/([A-Z]{3})\\s*のログを削除/);var ex=mEx?mEx[1]:"";if(!ex||!/^(AIP|DOP|SCS|SAA|SAP)$/.test(ex)){ex=(prompt("同期する試験コードを入力 (AIP / DOP / SCS / SAA / SAP)",ex||"AIP")||"").trim().toUpperCase();}if(!/^(AIP|DOP|SCS|SAA|SAP)$/.test(ex)){alert("対応試験コード(AIP/DOP/SCS/SAA/SAP)を指定してください");return;}var g=function(r){var m=t.match(r);return m?m[1]:"0";};var q="exam="+ex+"&answered="+g(/(\\d+)\\s*問?\\s*回答済み/)+"&mastered="+g(/(\\d+)\\s*定着/)+"&almost="+g(/(\\d+)\\s*ほぼ定着/)+"&vague="+g(/(\\d+)\\s*うろ覚え/)+"&weak="+g(/(\\d+)\\s*苦手/);window.open("${APP_PUBLIC_URL}#ct-import="+q,"_blank");})();`;
+    return "javascript:" + fn;
+  }
+
+  function parseCloudTechImportHash() {
+    const h = window.location.hash || "";
+    if (!h.startsWith("#ct-import=")) return null;
+    const params = new URLSearchParams(h.slice("#ct-import=".length));
+    const examKey = (params.get("exam") || "").toUpperCase();
+    const examId = EXAM_PREFIX_MAP[examKey];
+    if (!examId || !state.exams[examId]) return null;
+    return {
+      examKey,
+      examId,
+      answered: Math.max(0, Number(params.get("answered")) || 0),
+      mastered: Math.max(0, Number(params.get("mastered")) || 0),
+      almost: Math.max(0, Number(params.get("almost")) || 0),
+      vague: Math.max(0, Number(params.get("vague")) || 0),
+      weak: Math.max(0, Number(params.get("weak")) || 0)
+    };
+  }
+
+  function applyCloudTechImport(payload) {
+    const ct = state.exams[payload.examId].cloudtech;
+    ct.answered = payload.answered;
+    ct.mastered = payload.mastered;
+    ct.almost = payload.almost;
+    ct.vague = payload.vague;
+    ct.weak = payload.weak;
+    state.activeExamId = payload.examId;
+    saveState();
+    switchTab("curriculum");
+    renderAll();
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    showToast(`☁ ${payload.examKey} を取り込みました（回答:${payload.answered} / 定着:${payload.mastered} / ほぼ:${payload.almost} / うろ:${payload.vague} / 苦手:${payload.weak}）`);
+  }
+
   // Sync & Settings Modal wiring
   const syncModal = document.getElementById("syncModal");
+  const bmCode = getBookmarkletCode();
+  const bmDrag = document.getElementById("bookmarkletDragLink");
+  if (bmDrag) bmDrag.setAttribute("href", bmCode);
+  const bmCopy = document.getElementById("copyBookmarkletBtn");
+  if (bmCopy) {
+    bmCopy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(bmCode);
+        showToast("📋 ブックマークレットをコピーしました！");
+      } catch {
+        window.prompt("以下をコピーしてブックマークURLに貼り付けてください", bmCode);
+      }
+    });
+  }
+
   const openSettingsModal = () => {
     document.getElementById("gistTokenInput").value = syncConfig.token || "";
     document.getElementById("gistIdInput").value = syncConfig.gistId || "";
@@ -1268,9 +1333,18 @@
   applyTheme();
   initStudyLogControls();
   renderAll();
+  const pendingImport = parseCloudTechImportHash();
   if (syncConfig.token && syncConfig.gistId) {
-    pullFromGist(false, true);
+    pullFromGist(false, true).then(() => {
+      if (pendingImport) {
+        applyCloudTechImport(pendingImport);
+        pushToGist(true);
+      }
+    });
   } else {
     setSyncUI("idle", "未接続（ローカル保存のみ）");
+    if (pendingImport) {
+      applyCloudTechImport(pendingImport);
+    }
   }
 })();
