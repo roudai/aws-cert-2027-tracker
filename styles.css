@@ -246,16 +246,22 @@ body {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding-bottom: 6px;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding-bottom: 0;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--border);
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-tab {
   background: transparent;
   border: none;
   color: var(--muted);
-  padding: 10px 16px;
+  padding: 10px 16px 12px;
   font-size: 14px;
   font-weight: 700;
   border-radius: 10px 10px 0 0;
@@ -287,7 +293,7 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -7px;
+  bottom: 0;
   height: 3px;
   background: var(--accent);
   border-radius: 3px 3px 0 0;
