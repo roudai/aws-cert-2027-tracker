@@ -36,7 +36,7 @@
           solvedInLap: 0,
           weakCount: 0,
           lastAccuracy: null,
-          url: ""
+          url: (exam.cloudtechDefault && exam.cloudtechDefault.url) || ""
         }
       };
     });
@@ -63,6 +63,9 @@
       window.AWS_DATA.targetExams.forEach((exam) => {
         const mergedExam = { ...def.exams[exam.id], ...(merged.exams[exam.id] || {}) };
         mergedExam.cloudtech = { ...def.exams[exam.id].cloudtech, ...(mergedExam.cloudtech || {}) };
+        if (!mergedExam.cloudtech.url && exam.cloudtechDefault && exam.cloudtechDefault.url) {
+          mergedExam.cloudtech.url = exam.cloudtechDefault.url;
+        }
         merged.exams[exam.id] = mergedExam;
       });
       return merged;
@@ -183,6 +186,9 @@
         window.AWS_DATA.targetExams.forEach((exam) => {
           const me = { ...def.exams[exam.id], ...(merged.exams[exam.id] || {}) };
           me.cloudtech = { ...def.exams[exam.id].cloudtech, ...(me.cloudtech || {}) };
+          if (!me.cloudtech.url && exam.cloudtechDefault && exam.cloudtechDefault.url) {
+            me.cloudtech.url = exam.cloudtechDefault.url;
+          }
           merged.exams[exam.id] = me;
         });
         state = merged;

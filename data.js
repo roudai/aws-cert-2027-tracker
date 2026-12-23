@@ -97,7 +97,7 @@ window.AWS_DATA = {
       questions: 75,
       timeMinutes: 180,
       feeUsd: 300,
-      cloudtechDefault: { totalQuestions: 322, targetLaps: 3, tip: "全322問。1周目(約30日・1日11問ペース)→2周目(弱点潰し20日)→3周目＆公式Skill Builder補完(12日)で3月上旬に突破。" },
+      cloudtechDefault: { totalQuestions: 322, targetLaps: 3, url: "https://kws-cloud-tech.com/lessons/aip/", tip: "全322問。1周目(約30日・1日11問ペース)→2周目(弱点潰し20日)→3周目＆公式Skill Builder補完(12日)で3月上旬に突破。" },
       synergy: "2026年秋に取得済みのAI Practitioner / MLA / AI Business Strategist / DVAの勢いをそのまま活かせる。ここで学ぶBedrock・RAG・Guardrailsは最終ボスSAP-C03 Domain 1にも直結。",
       domains: [
         {
@@ -171,7 +171,7 @@ window.AWS_DATA = {
       questions: 75,
       timeMinutes: 180,
       feeUsd: 300,
-      cloudtechDefault: { totalQuestions: 452, targetLaps: 3, tip: "全452問。1周目(約38日・1日12問ペース)→2周目(22日)→3周目仕上げ(16日)でGW明け〜5月下旬に突破。" },
+      cloudtechDefault: { totalQuestions: 452, targetLaps: 3, url: "https://kws-cloud-tech.com/lessons/dop/", tip: "全452問。1周目(約38日・1日12問ペース)→2周目(22日)→3周目仕上げ(16日)でGW明け〜5月下旬に突破。" },
       synergy: "保有済みのDVA & CloudOps Associateの直系上位資格。CI/CD・IaC・監視・自動修復・Organizationsガバナンスを固めることで、次のSCS-C03と最終SAP-C03の運用領域(20%)が一気に楽になる。",
       domains: [
         {
@@ -252,7 +252,7 @@ window.AWS_DATA = {
       questions: 65,
       timeMinutes: 170,
       feeUsd: 300,
-      cloudtechDefault: { totalQuestions: 448, targetLaps: 3, tip: "全448問。DOP-C02 Domain 6と重複が多いため7月末までに突破可能。1周目(約35日・1日13問)→2〜3周目(34日)＋SCS-C03新領域補強。" },
+      cloudtechDefault: { totalQuestions: 448, targetLaps: 3, url: "https://kws-cloud-tech.com/lessons/scs/", tip: "全448問。DOP-C02 Domain 6と重複が多いため7月末までに突破可能。1周目(約35日・1日13問)→2〜3周目(34日)＋SCS-C03新領域補強。" },
       synergy: "新バージョンSCS-C03対応。DOP-C02 Domain 6と重複が大きく効率的。SAA期限切れ(9/14)直前の9月上旬までに合格しておくと、直後のSAA & SAP(セキュリティ配点25%)が圧倒的に有利になる。",
       domains: [
         {
@@ -333,7 +333,7 @@ window.AWS_DATA = {
       questions: 65,
       timeMinutes: 130,
       feeUsd: 150,
-      cloudtechDefault: { totalQuestions: 563, targetLaps: 2, tip: "全563問。8月頭から先行学習して9/14(火)の期限切れを待ち、直後の9/18(土)に即回収！既取得＆Pro×2後なので1日18〜20問ペースで高速周回可能。" },
+      cloudtechDefault: { totalQuestions: 563, targetLaps: 2, url: "https://kws-cloud-tech.com/lessons/saa/", tip: "全563問。8月頭から先行学習して9/14(火)の期限切れを待ち、直後の9/18(土)に即回収！既取得＆Pro×2後なので1日18〜20問ペースで高速周回可能。" },
       synergy: "2027年9月14日(火)の有効期限切れを待って直後の9月18日(土)に再取得！8月から先行して563問を仕上げておくことで、9/20からSAP-C03(800問)に丸3ヶ月を割ける理想配分になる。",
       domains: [
         {
@@ -390,7 +390,7 @@ window.AWS_DATA = {
       questions: 75,
       timeMinutes: 180,
       feeUsd: 300,
-      cloudtechDefault: { totalQuestions: 800, targetLaps: 3, tip: "最大ボリュームの全800問！丸3ヶ月(90日)確保。1周目(48日・1日17問)→2周目(誤答中心26日)→3周目＆長文時間配分仕上げ(16日)で12/18(土)に決着。" },
+      cloudtechDefault: { totalQuestions: 800, targetLaps: 3, url: "https://kws-cloud-tech.com/lessons/sap/", tip: "最大ボリュームの全800問！丸3ヶ月(90日)確保。1周目(48日・1日17問)→2周目(誤答中心26日)→3周目＆長文時間配分仕上げ(16日)で12/18(土)に決着。" },
       synergy: "2027年の集大成・最終ボス！SAA再取得直後の勢いに加え、AIP(GenAI)・DOP(自動化/運用)・SCS(セキュリティ25%)の全知識がSAP-C03の5ドメインに集約される。年末2週間を予備バッファ(再受験14日ルール対応)として確保。",
       domains: [
         {
